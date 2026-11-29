@@ -3,7 +3,7 @@
 # Displays the Backup & Recovery menu and dispatches the chosen action
 # (create, list, verify, restore).
 backup_manager_menu() {
-  local choice source destination archive restore_to
+  local choice source archive restore_to
   printf '\n=== Backup & Recovery ===\n1. Create backup\n2. List backups\n3. Verify backup\n4. Restore backup\n5. Return\n'
   read -r -p 'Select an option: ' choice
   case "$choice" in
@@ -28,10 +28,10 @@ create_backup() {
 
 # Verifies a backup archive's integrity against its stored .sha256 file.
 # Args: $1 = path to the .tar.gz archive
-verifverify_backup() {
+verify_backup() {
   [[ -f "$1" && -f "$1.sha256" ]] || { error "Archive or checksum file not found."; return 1; }
   (cd "$(dirname "$1")" && sha256sum -c "$(basename "$1").sha256") || { error "Backup verification failed — archive may be corrupted."; return 1; }
-}y_backup() { [[ -f "$1" && -f "$1.sha256" ]] || { error "Archive or checksum file not found."; return 1; }; (cd "$(dirname "$1")" && sha256sum -c "$(basename "$1").sha256"); }
+}
 
 # Extracts a backup archive into a target directory, which must be new
 # or empty, after explicit user confirmation.
