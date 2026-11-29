@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 
+# Runs ping/DNS/HTTPS connectivity checks and counts listening ports,
+# printing a PASS/FAIL summary line for each.
 network_diagnostic_summary() {
   local ping_result dns_result web_result ports
   if ping -c 1 -W 2 "$PING_TARGET" >/dev/null 2>&1; then ping_result=PASS; else ping_result=FAIL; fi
@@ -9,6 +11,8 @@ network_diagnostic_summary() {
   printf 'External Ping: %s\nDNS Resolution: %s\nWeb Connectivity: %s\nListening Ports: %s\n' "$ping_result" "$dns_result" "$web_result" "$ports"
 }
 
+# Displays the full Network Diagnostics menu screen: addresses, routes,
+# the connectivity summary, and listening ports.
 network_diagnostic_menu() {
   printf '\n=== Network Diagnostics ===\n'
   printf '\nAddresses:\n'; ip -brief addr 2>/dev/null || hostname -I

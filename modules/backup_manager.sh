@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 
+# Displays the Backup & Recovery menu and dispatches the chosen action
+# (create, list, verify, restore).
 backup_manager_menu() {
   local choice source destination archive restore_to
   printf '\n=== Backup & Recovery ===\n1. Create backup\n2. List backups\n3. Verify backup\n4. Restore backup\n5. Return\n'
@@ -14,6 +16,9 @@ backup_manager_menu() {
   esac
 }
 
+# Creates a timestamped .tar.gz of the given source directory and writes
+# a matching .sha256 checksum file alongside it.
+# Args: $1 = source directory to back up
 create_backup() {
   local source="$1" name archive
   check_directory "$source" || return 1
@@ -21,8 +26,16 @@ create_backup() {
   tar -C "$(dirname "${source%/}")" -czf "$archive" "$(basename "${source%/}")" && sha256sum "$archive" > "$archive.sha256" && success "Created $archive" || error "Backup failed."
 }
 
-verify_backup() { [[ -f "$1" && -f "$1.sha256" ]] || { error "Archive or checksum file not found."; return 1; }; (cd "$(dirname "$1")" && sha256sum -c "$(basename "$1").sha256"); }
+# Verifies a backup archive's integrity against its stored .sha256 file.
+# Args: $1 = path to the .tar.gz archive
+verifverify_backup() {
+  [[ -f "$1" && -f "$1.sha256" ]] || { error "Archive or checksum file not found."; return 1; }
+  (cd "$(dirname "$1")" && sha256sum -c "$(basename "$1").sha256") || { error "Backup verification failed — archive may be corrupted."; return 1; }
+}y_backup() { [[ -f "$1" && -f "$1.sha256" ]] || { error "Archive or checksum file not found."; return 1; }; (cd "$(dirname "$1")" && sha256sum -c "$(basename "$1").sha256"); }
 
+# Extracts a backup archive into a target directory, which must be new
+# or empty, after explicit user confirmation.
+# Args: $1 = archive path, $2 = destination directory
 restore_backup() {
   [[ -f "$1" ]] || { error "Backup archive not found."; return 1; }
   [[ ! -e "$2" || ( -d "$2" && -z "$(find "$2" -mindepth 1 -print -quit 2>/dev/null)" ) ]] || { error "Restore directory must be new or empty."; return 1; }

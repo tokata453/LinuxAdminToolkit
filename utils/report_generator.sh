@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
 
+# Builds a single timestamped report file combining the summary output
+# of every module (monitoring, network, processes, security, backups,
+# logs) and writes it to reports/. No args; reads global dir variables.
 generate_full_report() {
   local report="$REPORT_DIR/system_report_$(date '+%Y%m%d_%H%M%S').txt"
   {
