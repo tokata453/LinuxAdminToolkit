@@ -7,10 +7,10 @@ backup_manager_menu() {
   printf '\n=== Backup & Recovery ===\n1. Create backup\n2. List backups\n3. Verify backup\n4. Restore backup\n5. Return\n'
   read -r -p 'Select an option: ' choice
   case "$choice" in
-    1) read -r -p 'Source directory: ' source; create_backup "$source" ;;
-    2) find "$BACKUP_DIR" -maxdepth 1 -name '*.tar.gz' -type f -printf '%TY-%Tm-%Td %TT %p\n' 2>/dev/null | sort -r ;;
-    3) read -r -p 'Backup archive path: ' archive; verify_backup "$archive" ;;
-    4) read -r -p 'Backup archive path: ' archive; read -r -p 'Empty restore directory: ' restore_to; restore_backup "$archive" "$restore_to" ;;
+    1) read -r -p 'Source directory: ' source; create_backup "$source" || true ;;
+    2) find "$BACKUP_DIR" -maxdepth 1 -name '*.tar.gz' -type f -printf '%TY-%Tm-%Td %TT %p\n' 2>/dev/null | sort -r || true ;;
+    3) read -r -p 'Backup archive path: ' archive; verify_backup "$archive" || true ;;
+    4) read -r -p 'Backup archive path: ' archive; read -r -p 'Empty restore directory: ' restore_to; restore_backup "$archive" "$restore_to" || true ;;
     5) return ;;
     *) error "Invalid selection." ;;
   esac

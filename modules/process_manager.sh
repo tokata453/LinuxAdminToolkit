@@ -9,8 +9,13 @@ process_manager_menu() {
   case "$choice" in
     1) ps -eo pid,user,comm,%cpu,%mem --sort=-%cpu | head -n 6 || true ;;
     2) ps -eo pid,user,comm,%cpu,%mem --sort=-%mem | head -n 6 || true ;;
-    3) read -r -p 'Process name: ' query; [[ -n "$query" ]] && pgrep -af -- "$query" || warn "Enter a process name." ;;
-    4) read -r -p 'PID: ' pid; manage_pid "$pid" ;;
+    3) read -r -p 'Process name: ' query
+       if [[ -z "$query" ]]; then
+         warn "Enter a process name."
+       elif ! pgrep -af -- "$query"; then
+         warn "No matching process found for '$query'."
+       fi ;;
+    4) read -r -p 'PID: ' pid; manage_pid "$pid" || true ;;
     5) read -r -p 'Service name: ' service; systemctl status --no-pager "$service" 2>/dev/null || error "Unable to read service status." ;;
     6) return ;;
     *) error "Invalid selection." ;;

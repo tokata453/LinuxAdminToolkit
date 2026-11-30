@@ -40,8 +40,9 @@ status_for_usage() {
 # using the thresholds from config/settings.conf.
 system_monitor_summary() {
   local cpu memory root_disk
-  cpu="$(cpu_usage_percent)"; memory="$(memory_usage_percent)"
-  root_disk="$(df -P / | awk 'NR==2 {gsub(/%/, "", $5); print $5}')"
+  cpu="$(cpu_usage_percent)" || cpu=0
+  memory="$(memory_usage_percent)" || memory=0
+  root_disk="$(df -P / | awk 'NR==2 {gsub(/%/, "", $5); print $5}')" || root_disk=0
   printf 'CPU Usage: %s%% [%s]\n' "$cpu" "$(status_for_usage "$cpu" "$CPU_WARNING")"
   printf 'Memory Usage: %s%% [%s]\n' "$memory" "$(status_for_usage "$memory" "$MEMORY_WARNING")"
   printf 'Root Disk Usage: %s%% [%s]\n' "$root_disk" "$(status_for_usage "$root_disk" "$DISK_WARNING")"

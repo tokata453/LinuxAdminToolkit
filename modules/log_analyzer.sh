@@ -4,8 +4,12 @@
 # over the configured lookback window.
 log_analyzer_summary() {
   local errors failed
-  if require_command journalctl; then errors="$(journalctl --since "$LOG_LOOKBACK_HOURS hours ago" -p err --no-pager 2>/dev/null | wc -l | tr -d ' ')"; else errors=UNAVAILABLE; fi
-  failed="$(lastb 2>/dev/null | grep -cv '^$' || true)"
+  if require_command journalctl; then
+    errors="$(journalctl --since "$LOG_LOOKBACK_HOURS hours ago" -p err --no-pager 2>/dev/null | wc -l | tr -d ' ')" || errors=0
+  else
+    errors=UNAVAILABLE
+  fi
+  failed="$(lastb 2>/dev/null | grep -cv '^$')" || failed=0
   printf 'Journal errors (last %s hours): %s\nFailed login records: %s\n' "$LOG_LOOKBACK_HOURS" "$errors" "${failed:-0}"
 }
 

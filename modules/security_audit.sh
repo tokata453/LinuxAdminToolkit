@@ -4,13 +4,13 @@
 # status, for use in the full system report.
 security_audit_summary() {
   local insecure firewall
-  insecure="$(find "${SECURITY_PATHS[@]}" -xdev -type f -perm -0002 2>/dev/null | wc -l | tr -d ' ')"
+  insecure="$(find "${SECURITY_PATHS[@]}" -xdev -type f -perm -0002 2>/dev/null | wc -l | tr -d ' ')" || insecure=0
   if require_command ufw; then
     firewall="$(ufw status 2>/dev/null | awk 'NR==1 {print $2}' | tr '[:lower:]' '[:upper:]')" || firewall=UNKNOWN
   else
     firewall=UNAVAILABLE
   fi
-  printf 'World-writable files in configured paths: %s\nFirewall Status: %s\n' "$insecure" "${firewall:-UNKNOWN}"
+  printf 'World-writable files in configured paths: %s\nFirewall Status: %s\n' "${insecure:-0}" "${firewall:-UNKNOWN}"
 }
 
 # Displays the Security Audit menu and dispatches the chosen action
@@ -32,11 +32,16 @@ security_audit_menu() {
 # firewall status, the summary line, and world-writable files found
 # in the configured scan paths.
 run_security_audit() {
-  printf '\nLocal user accounts:\n'; getent passwd | awk -F: '{print $1, "UID=" $3, "Shell=" $7}'
-  printf '\nSudo group members:\n'; getent group sudo | cut -d: -f4 || warn "No sudo group found on this system."
-  printf '\nFirewall:\n'; if require_command ufw; then ufw status 2>/dev/null || warn "Firewall status needs elevated privileges."; else warn "ufw is not installed."; fi
-  printf '\n'; security_audit_summary
-  printf '\nWorld-writable files (configured paths):\n'; find "${SECURITY_PATHS[@]}" -xdev -type f -perm -0002 -print 2>/dev/null | head -n 25 || true
+  printf '\nLocal user accounts:\n'
+  getent passwd | awk -F: '{print $1, "UID=" $3, "Shell=" $7}' || true
+  printf '\nSudo group members:\n'
+  getent group sudo | cut -d: -f4 || warn "No sudo group found on this system."
+  printf '\nFirewall:\n'
+  if require_command ufw; then ufw status 2>/dev/null || warn "Firewall status needs elevated privileges."; else warn "ufw is not installed."; fi
+  printf '\n'
+  security_audit_summary
+  printf '\nWorld-writable files (configured paths):\n'
+  find "${SECURITY_PATHS[@]}" -xdev -type f -perm -0002 -print 2>/dev/null | head -n 25 || true
 }
 
 # Records a SHA-256 checksum for each given file into the integrity
