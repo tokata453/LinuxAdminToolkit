@@ -66,9 +66,15 @@ Version 1.0 | CYBR 352 Final Project
 MENU
     read -r -p 'Select an option: ' choice
     case "$choice" in
-      1) system_monitor_menu ;; 2) network_diagnostic_menu ;; 3) process_manager_menu ;;
-      4) security_audit_menu ;; 5) backup_manager_menu ;; 6) log_analyzer_menu ;;
-      7) generate_full_report ;; 8) automation_menu ;; 9) info "Goodbye."; exit 0 ;;
+      1) system_monitor_menu     || true ;;
+      2) network_diagnostic_menu || true ;;
+      3) process_manager_menu    || true ;;
+      4) security_audit_menu     || true ;;
+      5) backup_manager_menu     || true ;;
+      6) log_analyzer_menu       || true ;;
+      7) generate_full_report    || true ;;
+      8) automation_menu         || true ;;
+      9) info "Goodbye."; exit 0 ;;
       *) error "Please choose a number from 1 to 9." ;;
     esac
     read -r -p 'Press Enter to continue...' _

@@ -4,7 +4,7 @@
 # status, for use in the full system report.
 security_audit_summary() {
   local insecure firewall
-  insecure="$(find "${SECURITY_PATHS[@]}" -xdev -type f -perm -0002 2>/dev/null | wc -l | tr -d ' ')" || insecure=0
+  insecure="$( { find "${SECURITY_PATHS[@]}" -xdev -type f -perm -0002 2>/dev/null || true; } | wc -l | tr -d ' ')"
   if require_command ufw; then
     firewall="$(ufw status 2>/dev/null | awk 'NR==1 {print $2}' | tr '[:lower:]' '[:upper:]')" || firewall=UNKNOWN
   else

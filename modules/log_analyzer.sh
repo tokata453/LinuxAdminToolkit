@@ -9,7 +9,7 @@ log_analyzer_summary() {
   else
     errors=UNAVAILABLE
   fi
-  failed="$(lastb 2>/dev/null | grep -cv '^$')" || failed=0
+  failed="$(lastb 2>/dev/null | grep -vc -e '^$' -e '^btmp begins')" || failed=0
   printf 'Journal errors (last %s hours): %s\nFailed login records: %s\n' "$LOG_LOOKBACK_HOURS" "$errors" "${failed:-0}"
 }
 
