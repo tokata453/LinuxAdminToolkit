@@ -137,39 +137,7 @@ The toolkit only manages cron lines marked with `# LSAST`.
 
 ```
 $ ./main.sh --report
-LINUX SYSTEM HEALTH AND SECURITY REPORT
-======================================
-Generated: Mon Nov 30 09:14:02 UTC 2026
-
-System Monitoring:
-CPU Usage: 12% [OK]
-Memory Usage: 41% [OK]
-Root Disk Usage: 63% [OK]
-
-Network Diagnostics:
-External Ping: PASS
-DNS Resolution: PASS
-Web Connectivity: PASS
-Listening Ports: 7
-
-Top CPU Processes:
-    PID USER     COMMAND          %CPU %MEM
-      1 root     systemd           0.0  0.1
-    842 user     main.sh           0.3  0.2
-    901 user     sshd              0.1  0.3
-
-Security Audit:
-World-writable files in configured paths: 2
-Firewall Status: ACTIVE
-
-Backup Status:
-Latest backup: home_20261129_221500.tar.gz (2026-11-29 22:15:00)
-
-Log Analysis:
-Journal errors (last 24 hours): 3
-Failed login records: 1
-
-[OK] Report saved to /home/user/LinuxAdminToolkit/reports/system_report_20261130_091402.txt
+[OK] Report saved to /home/kali/Desktop/cybr352/final/LinuxAdminToolkit/reports/system_report_20261130_080154.txt
 ```
 
 ### Interactive run — System Monitoring menu
@@ -177,7 +145,7 @@ Failed login records: 1
 ```
 $ ./main.sh
 
-LINUX SYSTEM ADMINISTRATION & SECURITY TOOLKIT
+INUX SYSTEM ADMINISTRATION & SECURITY TOOLKIT
 Version 1.0 | CYBR 352 Final Project
 1. System Monitoring
 2. Network Diagnostics
@@ -191,20 +159,20 @@ Version 1.0 | CYBR 352 Final Project
 Select an option: 1
 
 === System Monitoring ===
-Hostname: cybr352-vm
-Kernel: 6.8.0-45-generic
-User: student
-Uptime: up 2 hours, 14 minutes
-CPU Usage: 9% [OK]
-Memory Usage: 38% [OK]
-Root Disk Usage: 63% [OK]
+Hostname: kali
+Kernel: 6.19.14+kali-amd64
+User: kali
+Uptime: up 3 hours, 9 minutes
+CPU Usage: 0% [OK]
+Memory Usage: 49% [OK]
+Root Disk Usage: 22% [OK]
 
 Filesystem usage:
 Filesystem     Type  Size  Used Avail Use% Mounted on
-/dev/sda1      ext4   40G   25G   13G  65% /
+/dev/sda1      ext4   79G   17G   59G  22% /
 
 Logged-in users:
-student  tty7         2026-11-30 07:00
+kali     seat0        2026-11-29 13:25 (:0)
 Press Enter to continue...
 ```
 
@@ -506,4 +474,12 @@ Fundamentals.
 
 ## Contributors
 
-Originally developed by SUY Panhaseth for CYBR 352 Linux Fundamentals, with error-handling fixes, dependency checking, inline documentation, and expanded README documentation added by SUOS Sovanrith & CHHEAV Kimheng.
+Originally started by SUY Panhaseth for CYBR 352 Linux Fundamentals. Error-handling fixes, dependency checking, inline documentation, testing, addition necessary improvements, and expanded README documentation added by SUOS Sovanrith & CHHEAV Kimheng.
+
+## Known Limitations
+- `BACKUP_RETENTION_DAYS` is not enforced.
+- Paths typed at prompts must be absolute; `~` is not expanded.
+- Firewall status, failed-login records and some journal data require root.
+- Backup checksum files store an absolute path, so archives must be verified where they were created.
+- `set -euo pipefail` applies to startup and `--report` mode; each interactive menu action is wrapped so one failed action returns to the menu instead of ending the session.
+- Cron runs with a minimal PATH, so some optional checks may show UNAVAILABLE in scheduled reports.
